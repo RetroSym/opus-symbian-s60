@@ -5,7 +5,7 @@
 a benchmark that run on the phone and on a PC. It encodes and decodes real-time voice on a
 **Nokia N79** (330 MHz ARM11) with no Opus source patches.
 
-It was made for the voice calls of [RetroTele](https://github.com/manojanasuri16/RetroTele)
+It was made for the voice calls of [RetroTele](https://github.com/RetroSym/RetroTele)
 (a Telegram client for the N79); the Opus side is generic and useful for any S60 3rd Edition
 (Symbian 9.x) native code that needs a modern speech codec.
 
@@ -74,7 +74,7 @@ Practical tricks and gotchas:
 ## Build
 
 You need the toolchain from
-[symbian-s60v3-toolchain](https://github.com/manojanasuri16/symbian-s60v3-toolchain)
+[symbian-s60v3-toolchain](https://github.com/RetroSym/symbian-s60v3-toolchain)
 (GnuPoc + CSL GCCE 3.4.3 + the Nokia S60 3.2 SDK, which you must obtain yourself; see that repo).
 
 ```sh
@@ -142,4 +142,4 @@ toolchain belong to their authors (see the toolchain repo).
 
 ## Part of the RetroArchive ecosystem
 
-Extracted from [RetroTele](https://github.com/manojanasuri16/RetroTele). All apps, guides and open-source repos are listed on [RetroArchive](https://manojanasuri16.github.io/RetroArchive/) (see the [Open source page](https://manojanasuri16.github.io/RetroArchive/opensource/)); the build toolchain is [symbian-s60v3-toolchain](https://github.com/manojanasuri16/symbian-s60v3-toolchain).
+Extracted from [RetroTele](https://github.com/RetroSym/RetroTele). All apps, guides and open-source repos are listed on [RetroArchive](https://manojanasuri16.github.io/RetroArchive/) (see the [Open source page](https://manojanasuri16.github.io/RetroArchive/opensource/)); the build toolchain is [symbian-s60v3-toolchain](https://github.com/RetroSym/symbian-s60v3-toolchain).
