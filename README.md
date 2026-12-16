@@ -129,6 +129,10 @@ docs/PORTING.md          notes on using it in a PyS60 .pyd and in an EXE
 COPYING.opus             Opus licence (BSD 3-clause), kept
 ```
 
+## Credit
+
+If you build on this, a link back to this repository is appreciated.
+
 ## Licence and credits
 
 The files in this repo (config, mmp, bench, scripts) are MIT, see [LICENSE](LICENSE).
