@@ -105,6 +105,31 @@ Also exported by the library: `tgopus_selftest()` (encode+decode round trip with
 check; 0 = ok) and `tgopus_bench(rate, complexity, bitrate, frames, &enc_us, &dec_us)`
 (`bench/tgopus_bench.h`). Remember `CloseSTDLIB()` when a thread that used libc exits.
 
+## Voice files: Ogg Opus <-> WAV (`voicefile/`)
+
+Turns a voice message (Ogg Opus, as Telegram sends it) into a WAV the phone can play, and a
+recording into Ogg Opus. Plain C over the Opus API, no libogg needed.
+
+```c
+#include "voicefile.h"
+vf_job job = {0, 0, 0};                       /* another thread may read permille/ms or set cancel */
+int rc = vf_decode("in.ogg", "out.wav", &job);   /* 16 kHz mono WAV */
+rc = vf_encode("rec.wav", "out.ogg", &job);      /* 16-bit PCM WAV, 8 to 48 kHz, mono or stereo */
+```
+
+- 0 is success, below 0 one of the `VF_ERR_*` codes. Every length in the input is checked: the test feeds it
+  180 damaged files under AddressSanitizer.
+- Mono output, one logical stream, plain linear resampling for input that is not 8 or 16 kHz (meant for speech).
+- Run it on a thread with a 64 KB stack and its own heap (1 MB is enough), and call `CloseSTDLIB()` at its end.
+- `voicerec.h` / `voicerec.cpp` (Symbian C++): `CVoiceRec` records the microphone to a 16-bit mono WAV through
+  `CMdaAudioInputStream`, with length and peak level. Needs an active scheduler, the UserEnvironment capability and
+  `efsrv.lib mediaclientaudioinputstream.lib`.
+
+Status: both directions and the recorder work on a real **Nokia N79** inside
+[RetroTele](https://github.com/RetroSym/RetroTele) 0.29.0 (an 11 s message decoded there matches the original at 0.999
+correlation). They compile against the S60 3rd FP1 SDK too, but were not run on an FP1 phone.
+PC test: `sh voicefile/tests/run.sh` (needs gcc, libopus, ffmpeg).
+
 ## Test
 
 ```sh
@@ -125,9 +150,16 @@ sources.txt              source list for the host build
 build_opus.sh            Symbian build (downloads Opus if needed)
 fetch_opus.sh            downloads pristine opus-1.3.1 into src/ and verifies the SHA-256
 host_test.sh             x86 build and run
+voicefile/               Ogg Opus <-> WAV files, microphone recorder, PC test
 docs/PORTING.md          notes on using it in a PyS60 .pyd and in an EXE
 COPYING.opus             Opus licence (BSD 3-clause), kept
 ```
+
+## Support
+
+opus-symbian-s60 is free. If it is useful to you, you can support its development.
+
+[![Support on Patreon](https://img.shields.io/badge/Support%20on-Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/c/manojanasuri)
 
 ## Credit
 
