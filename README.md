@@ -58,6 +58,16 @@ Voice is 16 kHz mono at 16 kbit/s, music is 48 kHz stereo at 96 kbit/s, both syn
 2.2x (voice) and 1.8x (music) faster than the GCC 3.4.3 build, and music decoding takes about 8 % of real time.
 `-O3` gave no real gain. A few music readings were up to twice as slow, hence the medians. Raw logs: [results/](results/).
 
+Music at 24 kHz (a separate set of three runs on the same N79, `results/n79_24khz_run*.txt`), median decode time per
+20 ms frame:
+
+| 24 kHz music | GCC 3.4.3 (`build_opus.sh`) | GCC 14.2 (`build_opus_gcc14.sh`) | Speedup | Share of real time |
+|---|---|---|---|---|
+| mono, 32 kbit/s | 1.35 ms | **0.71 ms** | 1.9x | 3.6 % |
+| mono, 48 kbit/s | 1.40 ms | **0.73 ms** | 1.9x | 3.7 % |
+| stereo, 32 kbit/s | 2.45 ms | **1.16 ms** | 2.1x | 5.8 % |
+| stereo, 48 kbit/s | 2.56 ms | **1.26 ms** | 2.0x | 6.3 % |
+
 ```sh
 GCC14=/path/to/gcc SYMBIAN_SDK=/path/to/symbian-sdk sh build_opus_gcc14.sh   # -> out/gcc14/tgopus.lib
 ```
