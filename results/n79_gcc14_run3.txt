@@ -1,0 +1,14 @@
+opusbench 0.1.0, machine 0x2000da64, cpu 192000 kHz, tick 1000 us, effort 2
+== voice 16 kHz mono 16 kbit/s, 200 frames of 20 ms, reference rc 0
+a GCC 3.4.3 v5 O2 (current): rc 0, decode us/frame 660 665 655, encode us/frame 5115 5110 5110, bytes 7995, pcm 31b8f346
+b GCC 14.2 v5 O2: rc 0, decode us/frame 430 425 425, encode us/frame 3800 3800 3805, bytes 7995, pcm 31b8f346
+c GCC 3.4.3 v5+asm O2: rc 0, decode us/frame 405 405 405, encode us/frame 3630 3630 3635, bytes 7995, pcm 31b8f346
+d GCC 14.2 v6+asm O2: rc 0, decode us/frame 290 285 305, encode us/frame 2810 2815 2810, bytes 7995, pcm 31b8f346
+e GCC 14.2 v6+asm O3: rc 0, decode us/frame 295 285 295, encode us/frame 2810 2810 2790, bytes 7995, pcm 31b8f346
+== music 48 kHz stereo 96 kbit/s, 100 frames of 20 ms, reference rc 0
+a GCC 3.4.3 v5 O2 (current): rc 0, decode us/frame 3060 3040 3030, encode us/frame 5650, bytes 24233, pcm 7ded6d7b
+b GCC 14.2 v5 O2: rc 0, decode us/frame 2460 2460 2490, encode us/frame 4650, bytes 24233, pcm 7ded6d7b
+c GCC 3.4.3 v5+asm O2: rc 0, decode us/frame 2270 2280 2330, encode us/frame 4790, bytes 24240, pcm b19642ff
+d GCC 14.2 v6+asm O2: rc 0, decode us/frame 1660 1650 1650, encode us/frame 3500, bytes 24240, pcm b19642ff
+e GCC 14.2 v6+asm O3: rc 0, decode us/frame 1660 1660 1660, encode us/frame 3450, bytes 24240, pcm b19642ff
+done

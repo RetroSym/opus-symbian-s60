@@ -40,6 +40,37 @@ x86 PC: encode 46 / 76 / 127 microseconds per frame and decode 8-9 microseconds 
 100x faster, `host_test.sh`). RetroTele's voice calls use 8 kHz mono at about 12 kbit/s
 and 20-60 ms packets, which is cheaper than this 16 kHz benchmark. Opus decoders can output a lower sample rate than the stream was encoded at, which is how RetroTele decodes peers' packets at 8 kHz. Stereo, 48 kHz music and complexity 10 were not measured.
 
+## Faster build with GCC 14.2
+
+`build_opus_gcc14.sh` builds the same unpatched Opus 1.3.1 with
+[GCC 14.2 for Symbian](https://github.com/klaxons1/gcc-symbian), ARMv6 code and Opus's own inline ARM assembly.
+Measured on a **Nokia N79** on 2026-12-27, median time per 20 ms frame over three runs, effort 2:
+
+| Build | Voice decode | Voice encode | Music decode | Music encode |
+|---|---|---|---|---|
+| GCC 3.4.3, ARMv5, no assembly (`build_opus.sh`) | 0.66 ms | 5.1 ms | 3.06 ms | 5.7 ms |
+| GCC 14.2, same settings | 0.43 ms | 3.8 ms | 2.48 ms | 4.7 ms |
+| GCC 3.4.3, ARMv5 + assembly | 0.41 ms | 3.6 ms | 2.28 ms | 4.8 ms |
+| **GCC 14.2, ARMv6 + assembly (`build_opus_gcc14.sh`)** | **0.30 ms** | **2.8 ms** | **1.66 ms** | **3.5 ms** |
+| the same with `-O3` | 0.30 ms | 2.8 ms | 1.66 ms | 3.5 ms |
+
+Voice is 16 kHz mono at 16 kbit/s, music is 48 kHz stereo at 96 kbit/s, both synthetic signals. So decoding is
+2.2x (voice) and 1.8x (music) faster than the GCC 3.4.3 build, and music decoding takes about 8 % of real time.
+`-O3` gave no real gain. A few music readings were up to twice as slow, hence the medians. Raw logs: [results/](results/).
+
+```sh
+GCC14=/path/to/gcc SYMBIAN_SDK=/path/to/symbian-sdk sh build_opus_gcc14.sh   # -> out/gcc14/tgopus.lib
+```
+
+`GCC14` is the `gcc` folder from the gcc-symbian download; the SDK is still needed for its headers.
+
+- **Link with GCC 14.2's `ld` too.** The linker of the old toolchain rejects these objects ("File format not
+  recognized"). The gcc-symbian README shows the link and `elf2e32` commands.
+- **ARM11 (ARMv6) phones only**, such as the N79. Use `build_opus.sh` for older ARM9 phones. Tested on the N79 only.
+- Opus's FFT assembly is left out: its `ldrd` reads data that is only 4-byte aligned, which can fault on ARM11.
+- With the assembly, voice output is bit-identical to the plain build; music samples differed by at most 3 (of 32768)
+  in an emulator check.
+
 ## How it was ported (and why it needed no patches)
 
 `config/config.h` (hand written) plus `group/opus.mmp`:
@@ -51,7 +82,7 @@ and 20-60 ms packets, which is cheaper than this 16 kHz benchmark. Opus decoders
 | `OPUS_BUILD`, `HAVE_CONFIG_H` | standard |
 | `VAR_ARRAYS` | GCC 3.4 supports C99 variable-length arrays in its default gnu89 mode; Opus then puts scratch on the stack and has **no global stack arena**, so there is no writable static data and the encoder/decoder are thread safe |
 | no `-std=gnu99` | it makes `opus_types.h` pick `<stdint.h>`, which the Symbian `estlib` lacks; in default mode `__SYMBIAN32__` selects the right typedefs |
-| no asm, no RTCD, no SIMD, no NEON/Ne10 | not available / needed |
+| no asm (except in `build_opus_gcc14.sh`), no RTCD, no SIMD, no NEON/Ne10 | not available / needed |
 | `OPTION GCCE -O2 -fomit-frame-pointer` | |
 
 Practical tricks and gotchas:
@@ -148,6 +179,8 @@ group/{bld.inf,opus.mmp} Symbian build (GCCE)
 bench/                   tgopus_selftest / tgopus_bench (plain C)
 sources.txt              source list for the host build
 build_opus.sh            Symbian build (downloads Opus if needed)
+build_opus_gcc14.sh      faster Symbian build with GCC 14.2
+results/                 raw N79 logs of the GCC 14.2 comparison
 fetch_opus.sh            downloads pristine opus-1.3.1 into src/ and verifies the SHA-256
 host_test.sh             x86 build and run
 voicefile/               Ogg Opus <-> WAV files, microphone recorder, PC test
