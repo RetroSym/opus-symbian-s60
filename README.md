@@ -6,7 +6,7 @@ a benchmark that run on the phone and on a PC. It encodes and decodes real-time 
 **Nokia N79** (330 MHz ARM11) with no Opus source patches.
 
 It was made for the voice calls of [RetroTele](https://github.com/RetroSym/RetroTele)
-(a Telegram client for the N79); the Opus side is generic and useful for any S60 3rd Edition
+(a Telegram client for S60v3 phones); the Opus side is generic and useful for any S60 3rd Edition
 (Symbian 9.x) native code that needs a modern speech codec.
 
 ## Status
